@@ -5,22 +5,28 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { DatabaseModule } from './database/database.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
     Module({
         imports: [
+            ConfigModule.forRoot({
+                isGlobal: true,
+            }),
             ObserveModule.forRoot({
                 appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
                 appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
                 serviceId: 'api',
             }),
             HealthModule,
+            DatabaseModule,
         ],
         controllers: [AppController],
         providers: [AppService],

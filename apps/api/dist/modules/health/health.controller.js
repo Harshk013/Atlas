@@ -8,12 +8,30 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Controller, Get } from '@nestjs/common';
+import { PrismaService } from '../../database/prisma.service.js';
+import { ServiceUnavailableException } from '@nestjs/common';
 let HealthController = class HealthController {
+    prisma;
+    constructor(prisma) {
+        this.prisma = prisma;
+    }
     check() {
         return {
             status: "ok",
             service: "atlas-api",
         };
+    }
+    async checkDatabase() {
+        try {
+            await this.prisma.$queryRaw `SELECT 1`;
+            return {
+                status: 'ok',
+                database: 'connected',
+            };
+        }
+        catch {
+            throw new ServiceUnavailableException('Database unavailable');
+        }
     }
 };
 __decorate([
@@ -22,8 +40,15 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], HealthController.prototype, "check", null);
+__decorate([
+    Get('db'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], HealthController.prototype, "checkDatabase", null);
 HealthController = __decorate([
-    Controller('health')
+    Controller('health'),
+    __metadata("design:paramtypes", [PrismaService])
 ], HealthController);
 export { HealthController };
 //# sourceMappingURL=health.controller.js.map
