@@ -11,6 +11,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { TasksModule } from './modules/tasks/tasks.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -27,6 +28,7 @@ AppModule = __decorate([
             }),
             HealthModule,
             DatabaseModule,
+            TasksModule,
         ],
         controllers: [AppController],
         providers: [AppService],
