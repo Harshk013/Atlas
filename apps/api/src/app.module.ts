@@ -4,7 +4,6 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { HealthModule } from './modules/health/health.module.js';
-import { DatabaseModule } from '@atlas/database';
 import { TasksModule } from './modules/tasks/tasks.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -20,7 +19,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'api',
     }),
     HealthModule,
-    DatabaseModule,
     TasksModule,
   ],
   controllers: [AppController],

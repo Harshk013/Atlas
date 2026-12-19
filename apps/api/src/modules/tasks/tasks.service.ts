@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { PrismaService } from '@atlas/database';
+import { PrismaService, type Prisma } from '@atlas/database';
 import {
   parseTaskInput,
   TaskValidationError,
@@ -33,7 +33,7 @@ export class TasksService {
     const task = await this.prisma.task.create({
       data: {
         type: dto.type,
-        input: validatedInput as { numbers: number[] },
+        input: validatedInput as Prisma.InputJsonValue,
       },
       select: {
         id: true,

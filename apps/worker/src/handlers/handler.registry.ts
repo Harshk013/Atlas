@@ -14,7 +14,7 @@ type RegisteredTaskHandler = {
 export class TaskHandlerRegistry {
 
     private readonly handlers =
-        new Map<string, RegisteredTaskHandler>();
+        new Map<TaskType, RegisteredTaskHandler>();
 
     constructor(
         calculateSumHandler: CalculateSumHandler

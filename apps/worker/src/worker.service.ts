@@ -6,20 +6,13 @@ import {
     OnModuleDestroy,
 } from '@nestjs/common';
 
-import { PrismaService } from '@atlas/database';
-import type { Prisma } from '@atlas/database';
+import { PrismaService, Prisma, type Task } from '@atlas/database';
 
 import { parseTaskInput, isTaskType } from '@atlas/task-contracts';
 
 
 import { TaskPoller } from './worker/task-poller.js';
 import { TaskHandlerRegistry } from './handlers/handler.registry.js';
-
-// Derive the task type directly from TaskPoller.
-// This avoids manually duplicating the Prisma model type.
-type ClaimedTask = NonNullable<
-    Awaited<ReturnType<TaskPoller['claimNextTask']>>
->;
 
 @Injectable()
 export class WorkerService
@@ -105,7 +98,7 @@ export class WorkerService
         this.logger.log('Worker polling loop stopped.');
     }
 
-    private async processTask(task: ClaimedTask): Promise<void> {
+    private async processTask(task: Task): Promise<void> {
 
         let output: unknown;
 
@@ -187,6 +180,7 @@ export class WorkerService
             },
             data: {
                 status: 'FAILED',
+                output: Prisma.DbNull,
                 error: message,
                 finishedAt: new Date(),
             },

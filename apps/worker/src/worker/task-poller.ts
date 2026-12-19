@@ -1,6 +1,6 @@
 
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@atlas/database';
+import { PrismaService, type Task } from '@atlas/database';
 
 @Injectable()
 export class TaskPoller {
@@ -9,7 +9,7 @@ export class TaskPoller {
         private readonly prisma: PrismaService
     ) {}
 
-    async claimNextTask() {
+    async claimNextTask(): Promise<Task | null> {
 
         // 1. Find the oldest pending task.
         const task = await this.prisma.task.findFirst({

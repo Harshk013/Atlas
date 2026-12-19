@@ -9,7 +9,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 var WorkerService_1;
 import { Injectable, Logger, } from '@nestjs/common';
-import { PrismaService } from '@atlas/database';
+import { PrismaService, Prisma } from '@atlas/database';
 import { parseTaskInput, isTaskType } from '@atlas/task-contracts';
 import { TaskPoller } from './worker/task-poller.js';
 import { TaskHandlerRegistry } from './handlers/handler.registry.js';
@@ -108,6 +108,7 @@ let WorkerService = WorkerService_1 = class WorkerService {
             },
             data: {
                 status: 'FAILED',
+                output: Prisma.DbNull,
                 error: message,
                 finishedAt: new Date(),
             },
