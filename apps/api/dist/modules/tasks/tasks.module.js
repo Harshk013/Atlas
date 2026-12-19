@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 import { Module } from '@nestjs/common';
 import { TasksController } from './tasks.controller.js';
 import { TasksService } from './tasks.service.js';
-import { DatabaseModule } from '../../database/database.module.js';
+import { DatabaseModule } from '@atlas/database';
 let TasksModule = class TasksModule {
 };
 TasksModule = __decorate([

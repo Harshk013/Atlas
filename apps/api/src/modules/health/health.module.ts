@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { HealthController } from './health.controller.js';
-import { DatabaseModule } from '../../database/database.module.js';
+import { DatabaseModule } from '@atlas/database';
 
 @Module({
   imports: [DatabaseModule],

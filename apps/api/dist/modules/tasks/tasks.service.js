@@ -7,20 +7,29 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Injectable, NotFoundException, } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service.js';
-import { validateTaskInput } from './validation/task-input.validator.js';
+import { BadRequestException, Injectable, NotFoundException, } from '@nestjs/common';
+import { PrismaService } from '@atlas/database';
+import { parseTaskInput, TaskValidationError, } from '@atlas/task-contracts';
 let TasksService = class TasksService {
     prisma;
     constructor(prisma) {
         this.prisma = prisma;
     }
     async create(dto) {
-        validateTaskInput(dto.type, dto.input);
+        let validatedInput;
+        try {
+            validatedInput = parseTaskInput(dto.type, dto.input);
+        }
+        catch (error) {
+            if (error instanceof TaskValidationError) {
+                throw new BadRequestException(error.message);
+            }
+            throw error;
+        }
         const task = await this.prisma.task.create({
             data: {
                 type: dto.type,
-                input: dto.input,
+                input: validatedInput,
             },
             select: {
                 id: true,

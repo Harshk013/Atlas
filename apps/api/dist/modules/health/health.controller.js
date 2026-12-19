@@ -7,9 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Controller, Get } from '@nestjs/common';
-import { PrismaService } from '../../database/prisma.service.js';
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Controller, Get, ServiceUnavailableException, } from '@nestjs/common';
+import { PrismaService } from '@atlas/database';
 let HealthController = class HealthController {
     prisma;
     constructor(prisma) {
@@ -17,8 +16,8 @@ let HealthController = class HealthController {
     }
     check() {
         return {
-            status: "ok",
-            service: "atlas-api",
+            status: 'ok',
+            service: 'atlas-api',
         };
     }
     async checkDatabase() {
@@ -29,8 +28,11 @@ let HealthController = class HealthController {
                 database: 'connected',
             };
         }
-        catch {
-            throw new ServiceUnavailableException('Database unavailable');
+        catch (error) {
+            throw new ServiceUnavailableException({
+                status: 'error',
+                database: 'disconnected',
+            });
         }
     }
 };

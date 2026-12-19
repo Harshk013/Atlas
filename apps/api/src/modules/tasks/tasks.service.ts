@@ -1,11 +1,15 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 
-import { PrismaService } from '../../database/prisma.service.js';
+import { PrismaService } from '@atlas/database';
+import {
+  parseTaskInput,
+  TaskValidationError,
+} from '@atlas/task-contracts';
 import { CreateTaskDto } from './dto/create-task.dto.js';
-import { validateTaskInput } from './validation/task-input.validator.js';
 
 @Injectable()
 export class TasksService {
@@ -14,12 +18,22 @@ export class TasksService {
   ) {}
 
   async create(dto: CreateTaskDto) {
-    validateTaskInput(dto.type, dto.input);
+    let validatedInput: unknown;
+
+    try {
+      validatedInput = parseTaskInput(dto.type, dto.input);
+    } catch (error) {
+      if (error instanceof TaskValidationError) {
+        throw new BadRequestException(error.message);
+      }
+
+      throw error;
+    }
 
     const task = await this.prisma.task.create({
       data: {
         type: dto.type,
-        input: dto.input as { numbers: number[] },
+        input: validatedInput as { numbers: number[] },
       },
       select: {
         id: true,

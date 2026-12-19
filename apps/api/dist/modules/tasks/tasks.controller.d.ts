@@ -6,7 +6,7 @@ export declare class TasksController {
     create(dto: CreateTaskDto): Promise<{
         type: string;
         id: string;
-        status: import("../../generated/prisma/enums.js").TaskStatus;
+        status: import("@atlas/database").TaskStatus;
         createdAt: Date;
     }>;
     findById(id: string): Promise<{
@@ -14,7 +14,7 @@ export declare class TasksController {
         type: string;
         input: import("@prisma/client/runtime/client").JsonValue;
         id: string;
-        status: import("../../generated/prisma/enums.js").TaskStatus;
+        status: import("@atlas/database").TaskStatus;
         output: import("@prisma/client/runtime/client").JsonValue | null;
         createdAt: Date;
         startedAt: Date | null;

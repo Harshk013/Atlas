@@ -1,4 +1,4 @@
-import { PrismaService } from '../../database/prisma.service.js';
+import { PrismaService } from '@atlas/database';
 export declare class HealthController {
     private readonly prisma;
     constructor(prisma: PrismaService);

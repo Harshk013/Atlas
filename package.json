@@ -1,0 +1,16 @@
+{
+  "name": "atlas",
+  "private": true,
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "build": "pnpm --filter @atlas/task-contracts build && pnpm --filter @atlas/database build && pnpm --filter api build && pnpm --filter @atlas/worker build && pnpm --filter web build",
+    "build:contracts": "pnpm --filter @atlas/task-contracts build",
+    "build:db": "pnpm --filter @atlas/database build",
+    "build:api": "pnpm --filter api build",
+    "build:worker": "pnpm --filter @atlas/worker build",
+    "build:web": "pnpm --filter web build",
+    "prisma:validate": "pnpm --filter @atlas/database prisma:validate",
+    "prisma:generate": "pnpm --filter @atlas/database prisma:generate",
+    "prisma:migrate:status": "pnpm --filter @atlas/database prisma:migrate:status"
+  }
+}
