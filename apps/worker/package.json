@@ -8,7 +8,8 @@
     "start": "nest start --env-file ../../.env",
     "start:dev": "nest start --watch --env-file ../../.env",
     "start:prod": "node --env-file=../../.env dist/main.js",
-    "test": "vitest run"
+    "test": "vitest run --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@atlas/database": "workspace:*",

@@ -37,7 +37,7 @@ export class WorkerService
     ) {
         const rawConcurrency = this.config.get<string>('WORKER_CONCURRENCY') ?? '1';
         const concurrency = Number(rawConcurrency);
-        if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
+        if (!Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 64) {
             throw new Error(
                 `Invalid WORKER_CONCURRENCY: ${rawConcurrency}`,
             );

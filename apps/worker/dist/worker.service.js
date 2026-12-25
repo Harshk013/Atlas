@@ -23,7 +23,6 @@ let WorkerService = WorkerService_1 = class WorkerService {
     isRunning = false;
     concurrency;
     slotPromises = [];
-    loopPromise = null;
     pollIntervalMs = 1000;
     constructor(taskPoller, registry, prisma, config) {
         this.taskPoller = taskPoller;
@@ -32,13 +31,13 @@ let WorkerService = WorkerService_1 = class WorkerService {
         this.config = config;
         const rawConcurrency = this.config.get('WORKER_CONCURRENCY') ?? '1';
         const concurrency = Number(rawConcurrency);
-        if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
+        if (!Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 64) {
             throw new Error(`Invalid WORKER_CONCURRENCY: ${rawConcurrency}`);
         }
         this.concurrency = concurrency;
     }
     onApplicationBootstrap() {
-        if (this.loopPromise) {
+        if (this.isRunning) {
             return;
         }
         this.isRunning = true;

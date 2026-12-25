@@ -12,7 +12,6 @@ export declare class WorkerService implements OnApplicationBootstrap, OnModuleDe
     private isRunning;
     private readonly concurrency;
     private slotPromises;
-    private loopPromise;
     private readonly pollIntervalMs;
     constructor(taskPoller: TaskPoller, registry: TaskHandlerRegistry, prisma: PrismaService, config: ConfigService);
     onApplicationBootstrap(): void;
