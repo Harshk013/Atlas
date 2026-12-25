@@ -15,36 +15,33 @@ let TaskPoller = class TaskPoller {
         this.prisma = prisma;
     }
     async claimNextTask() {
-        const task = await this.prisma.task.findFirst({
-            where: {
-                status: 'PENDING'
-            },
-            orderBy: [
-                { createdAt: 'asc' },
-                { id: 'asc' }
-            ]
-        });
-        if (!task) {
-            return null;
-        }
-        const result = await this.prisma.task.updateMany({
-            where: {
-                id: task.id,
-                status: 'PENDING'
-            },
-            data: {
-                status: 'RUNNING',
-                startedAt: new Date()
-            }
-        });
-        if (result.count !== 1) {
-            return null;
-        }
-        return this.prisma.task.findUnique({
-            where: {
-                id: task.id
-            }
-        });
+        const tasks = await this.prisma.$queryRaw `
+            WITH candidate AS (
+                SELECT id
+                FROM tasks
+                WHERE status = 'PENDING'
+                ORDER BY created_at ASC, id ASC
+                LIMIT 1
+                FOR UPDATE SKIP LOCKED
+            )
+            UPDATE tasks AS task
+            SET
+                status = 'RUNNING',
+                started_at = CURRENT_TIMESTAMP
+            FROM candidate
+            WHERE task.id = candidate.id
+            RETURNING
+                task.id,
+                task.type,
+                task.status,
+                task.input,
+                task.output,
+                task.error,
+                task.created_at AS "createdAt",
+                task.started_at AS "startedAt",
+                task.finished_at AS "finishedAt"
+        `;
+        return tasks[0] ?? null;
     }
 };
 TaskPoller = __decorate([

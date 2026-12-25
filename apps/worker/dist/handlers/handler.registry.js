@@ -9,10 +9,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import { Injectable } from '@nestjs/common';
 import { CalculateSumHandler } from './calculate-sum.handler.js';
+import { SimulateDelayHandler } from './simulate-delay.handler.js';
 let TaskHandlerRegistry = class TaskHandlerRegistry {
     handlers = new Map();
-    constructor(calculateSumHandler) {
+    constructor(calculateSumHandler, simulatDelayHandler) {
         this.register(calculateSumHandler);
+        this.register(simulatDelayHandler);
     }
     register(handler) {
         if (this.handlers.has(handler.type)) {
@@ -26,7 +28,8 @@ let TaskHandlerRegistry = class TaskHandlerRegistry {
 };
 TaskHandlerRegistry = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [CalculateSumHandler])
+    __metadata("design:paramtypes", [CalculateSumHandler,
+        SimulateDelayHandler])
 ], TaskHandlerRegistry);
 export { TaskHandlerRegistry };
 //# sourceMappingURL=handler.registry.js.map

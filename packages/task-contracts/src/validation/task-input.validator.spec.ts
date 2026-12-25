@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   parseCalculateSumInput,
+  parseSimulateDelayInput,
   parseTaskInput,
   TASK_TYPES,
   TaskValidationError,
@@ -98,5 +99,53 @@ describe('parseTaskInput', () => {
         'UNSUPPORTED_TASK_TYPE',
       );
     }
+  });
+});
+
+describe('parseSimulateDelayInput', () => {
+  it('accepts durationMs: 1000', () => {
+    expect(parseSimulateDelayInput({ durationMs: 1000 })).toEqual({
+      durationMs: 1000,
+    });
+  });
+
+  it('accepts durationMs: 3000', () => {
+    expect(parseSimulateDelayInput({ durationMs: 3000 })).toEqual({
+      durationMs: 3000,
+    });
+  });
+
+  it('rejects durationMs: 0', () => {
+    expect(() => parseSimulateDelayInput({ durationMs: 0 })).toThrow(
+      TaskValidationError,
+    );
+  });
+
+  it('rejects durationMs: -10', () => {
+    expect(() => parseSimulateDelayInput({ durationMs: -10 })).toThrow(
+      TaskValidationError,
+    );
+  });
+
+  it('rejects durationMs: 1.5', () => {
+    expect(() => parseSimulateDelayInput({ durationMs: 1.5 })).toThrow(
+      TaskValidationError,
+    );
+  });
+
+  it('rejects string durationMs: "3000"', () => {
+    expect(() => parseSimulateDelayInput({ durationMs: '3000' })).toThrow(
+      TaskValidationError,
+    );
+  });
+
+  it('rejects durationMs: 30001', () => {
+    expect(() => parseSimulateDelayInput({ durationMs: 30001 })).toThrow(
+      TaskValidationError,
+    );
+  });
+
+  it('rejects missing durationMs property', () => {
+    expect(() => parseSimulateDelayInput({})).toThrow(TaskValidationError);
   });
 });

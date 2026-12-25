@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import type { TaskType } from '@atlas/task-contracts';
 
 import { CalculateSumHandler } from './calculate-sum.handler.js';
+import { SimulateDelayHandler } from './simulate-delay.handler.js';
 import type { TaskHandler } from './task-handler.interface.js';
 
 type RegisteredTaskHandler = {
@@ -17,9 +18,11 @@ export class TaskHandlerRegistry {
         new Map<TaskType, RegisteredTaskHandler>();
 
     constructor(
-        calculateSumHandler: CalculateSumHandler
+        calculateSumHandler: CalculateSumHandler,
+        simulatDelayHandler: SimulateDelayHandler
     ) {
         this.register(calculateSumHandler);
+        this.register(simulatDelayHandler);
     }
 
     private register(

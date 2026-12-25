@@ -13,37 +13,46 @@ import { PrismaService, Prisma } from '@atlas/database';
 import { parseTaskInput, isTaskType } from '@atlas/task-contracts';
 import { TaskPoller } from './worker/task-poller.js';
 import { TaskHandlerRegistry } from './handlers/handler.registry.js';
+import { ConfigService } from '@nestjs/config';
 let WorkerService = WorkerService_1 = class WorkerService {
     taskPoller;
     registry;
     prisma;
+    config;
     logger = new Logger(WorkerService_1.name);
     isRunning = false;
+    concurrency;
+    slotPromises = [];
     loopPromise = null;
     pollIntervalMs = 1000;
-    constructor(taskPoller, registry, prisma) {
+    constructor(taskPoller, registry, prisma, config) {
         this.taskPoller = taskPoller;
         this.registry = registry;
         this.prisma = prisma;
+        this.config = config;
+        const rawConcurrency = this.config.get('WORKER_CONCURRENCY') ?? '1';
+        const concurrency = Number(rawConcurrency);
+        if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
+            throw new Error(`Invalid WORKER_CONCURRENCY: ${rawConcurrency}`);
+        }
+        this.concurrency = concurrency;
     }
     onApplicationBootstrap() {
         if (this.loopPromise) {
             return;
         }
         this.isRunning = true;
-        this.logger.log('Starting Atlas worker...');
-        this.loopPromise = this.runPollingLoop();
+        this.logger.log(`Starting Atlas worker with ${this.concurrency} execution slots`);
+        this.slotPromises = Array.from({ length: this.concurrency }, (_, index) => this.runSlot(index + 1));
     }
     async onModuleDestroy() {
-        this.logger.log('Worker shutdown requested...');
+        this.logger.log('Shutdown requested. Stopping worker slots...');
         this.isRunning = false;
-        if (this.loopPromise) {
-            await this.loopPromise;
-        }
-        this.logger.log('Atlas worker stopped.');
+        await Promise.all(this.slotPromises);
+        this.logger.log('All worker slots stopped.');
     }
-    async runPollingLoop() {
-        this.logger.log('Worker polling loop started.');
+    async runSlot(slotId) {
+        this.logger.log(`Slot ${slotId} started.`);
         while (this.isRunning) {
             try {
                 const task = await this.taskPoller.claimNextTask();
@@ -51,16 +60,18 @@ let WorkerService = WorkerService_1 = class WorkerService {
                     await this.sleep(this.pollIntervalMs);
                     continue;
                 }
-                this.logger.log(`Claimed task ${task.id} (${task.type})`);
+                this.logger.log(`[Slot ${slotId}] Claimed ${task.id} (${task.type})`);
                 await this.processTask(task);
             }
             catch (error) {
                 const message = this.getErrorMessage(error);
-                this.logger.error(`Worker loop error: ${message}`, error instanceof Error ? error.stack : undefined);
-                await this.sleep(this.pollIntervalMs);
+                this.logger.error(`[Slot ${slotId}] Error: ${message}`, error instanceof Error ? error.stack : undefined);
+                if (this.isRunning) {
+                    await this.sleep(this.pollIntervalMs);
+                }
             }
         }
-        this.logger.log('Worker polling loop stopped.');
+        this.logger.log(`Slot ${slotId} stopped.`);
     }
     async processTask(task) {
         let output;
@@ -134,7 +145,8 @@ WorkerService = WorkerService_1 = __decorate([
     Injectable(),
     __metadata("design:paramtypes", [TaskPoller,
         TaskHandlerRegistry,
-        PrismaService])
+        PrismaService,
+        ConfigService])
 ], WorkerService);
 export { WorkerService };
 //# sourceMappingURL=worker.service.js.map

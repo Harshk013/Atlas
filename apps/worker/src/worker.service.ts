@@ -14,6 +14,8 @@ import { parseTaskInput, isTaskType } from '@atlas/task-contracts';
 import { TaskPoller } from './worker/task-poller.js';
 import { TaskHandlerRegistry } from './handlers/handler.registry.js';
 
+import { ConfigService } from '@nestjs/config';
+
 @Injectable()
 export class WorkerService
     implements OnApplicationBootstrap, OnModuleDestroy {
@@ -22,7 +24,8 @@ export class WorkerService
 
     private isRunning = false;
 
-    private loopPromise: Promise<void> | null = null;
+    private readonly concurrency: number;
+    private slotPromises: Promise<void>[] = [];
 
     private readonly pollIntervalMs = 1000;
 
@@ -30,72 +33,78 @@ export class WorkerService
         private readonly taskPoller: TaskPoller,
         private readonly registry: TaskHandlerRegistry,
         private readonly prisma: PrismaService,
-    ) {}
+        private readonly config: ConfigService,
+    ) {
+        const rawConcurrency = this.config.get<string>('WORKER_CONCURRENCY') ?? '1';
+        const concurrency = Number(rawConcurrency);
+        if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
+            throw new Error(
+                `Invalid WORKER_CONCURRENCY: ${rawConcurrency}`,
+            );
+        }
+        this.concurrency = concurrency;
+    }
 
     // Called after NestJS finishes application initialization.
     onApplicationBootstrap(): void {
-        if (this.loopPromise) {
+        if (this.isRunning) {
             return;
         }
 
         this.isRunning = true;
 
-        this.logger.log('Starting Atlas worker...');
+        this.logger.log(
+            `Starting Atlas worker with ${this.concurrency} execution slots`,
+        );
 
         // Start the loop without blocking NestJS bootstrap.
-        this.loopPromise = this.runPollingLoop();
+        this.slotPromises = Array.from(
+            { length: this.concurrency },
+            (_, index) => this.runSlot(index + 1),
+        );
     }
 
     // Called during graceful application shutdown.
     async onModuleDestroy(): Promise<void> {
-        this.logger.log('Worker shutdown requested...');
+
+        this.logger.log('Shutdown requested. Stopping worker slots...');
 
         this.isRunning = false;
 
-        // Wait for the current polling/execution operation to finish.
-        if (this.loopPromise) {
-            await this.loopPromise;
-        }
+        await Promise.all(this.slotPromises);
 
-        this.logger.log('Atlas worker stopped.');
+        this.logger.log('All worker slots stopped.');
     }
 
-    private async runPollingLoop(): Promise<void> {
-        this.logger.log('Worker polling loop started.');
-
+    private async runSlot(slotId: number): Promise<void> {
+        this.logger.log(`Slot ${slotId} started.`);
         while (this.isRunning) {
             try {
-                // 1. Discover and claim the next task.
                 const task = await this.taskPoller.claimNextTask();
-
-                // 2. No task is available.
                 if (!task) {
                     await this.sleep(this.pollIntervalMs);
                     continue;
                 }
-
                 this.logger.log(
-                    `Claimed task ${task.id} (${task.type})`,
+                    `[Slot ${slotId}] Claimed ${task.id} (${task.type})`,
                 );
 
-                // 3. Process the claimed task.
                 await this.processTask(task);
-
-            } catch (error) {
-                // Database or worker-level error.
+            }
+            catch (error) {
                 const message = this.getErrorMessage(error);
 
                 this.logger.error(
-                    `Worker loop error: ${message}`,
+                    `[Slot ${slotId}] Error: ${message}`,
                     error instanceof Error ? error.stack : undefined,
                 );
 
-                // Avoid repeatedly hitting a failing database.
-                await this.sleep(this.pollIntervalMs);
+                if (this.isRunning) {
+                    await this.sleep(this.pollIntervalMs);
+                }
             }
         }
-
-        this.logger.log('Worker polling loop stopped.');
+        this.logger.log(`Slot ${slotId} stopped.`);
     }
 
     private async processTask(task: Task): Promise<void> {

@@ -5,6 +5,7 @@ import {
   type TaskType,
 } from '../types/task.types.js';
 import { parseCalculateSumInput } from './calculate-sum.validator.js';
+import { parseSimulateDelayInput } from './simulate-delay.validator.js';
 import { TaskValidationError } from './validation-error.js';
 
 type TaskInputValidatorMap = {
@@ -13,6 +14,7 @@ type TaskInputValidatorMap = {
 
 const taskInputValidators: TaskInputValidatorMap = {
   [TASK_TYPES.CALCULATE_SUM]: parseCalculateSumInput,
+  [TASK_TYPES.SIMULATE_DELAY]: parseSimulateDelayInput,
 };
 
 export function parseTaskInput<T extends TaskType>(

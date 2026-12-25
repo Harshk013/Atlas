@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ConfigService } from '@nestjs/config';
 import { Prisma, type PrismaService, type Task } from '@atlas/database';
 import { CalculateSumHandler } from './handlers/calculate-sum.handler.js';
+import { SimulateDelayHandler } from './handlers/simulate-delay.handler.js';
 import { TaskHandlerRegistry } from './handlers/handler.registry.js';
 import type { TaskPoller } from './worker/task-poller.js';
 import { WorkerService } from './worker.service.js';
@@ -14,16 +16,23 @@ describe('WorkerService', () => {
   const mockPoller = {
     claimNextTask: vi.fn(),
   };
+  const mockConfig = {
+    get: vi.fn().mockReturnValue('1'),
+  };
 
   let workerService: WorkerService;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    const registry = new TaskHandlerRegistry(new CalculateSumHandler());
+    const registry = new TaskHandlerRegistry(
+      new CalculateSumHandler(),
+      new SimulateDelayHandler(),
+    );
     workerService = new WorkerService(
       mockPoller as unknown as TaskPoller,
       registry,
       mockPrisma as unknown as PrismaService,
+      mockConfig as unknown as ConfigService,
     );
   });
 

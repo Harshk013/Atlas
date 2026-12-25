@@ -1,6 +1,9 @@
 export type TaskValidationErrorCode =
   | 'INVALID_TASK_INPUT'
-  | 'UNSUPPORTED_TASK_TYPE';
+  | 'UNSUPPORTED_TASK_TYPE'
+  | 'Input must be an object'
+  | 'durationMs must be an integer between 1 and 30000';
+  
 
 export class TaskValidationError extends Error {
   public readonly code: TaskValidationErrorCode;
